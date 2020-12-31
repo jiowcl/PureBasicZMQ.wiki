@@ -1,4 +1,6 @@
-# Publisher
+# Publisher / Subscriber
+
+## Server
 
 ```purebasic
 IncludeFile "../Core/ZeroMQ.pbi"
@@ -46,7 +48,7 @@ If hLibrary
 EndIf
 ```
 
-# Subscriber
+## Client
 
 ```purebasic
 IncludeFile "../Core/ZeroMQ.pbi"
