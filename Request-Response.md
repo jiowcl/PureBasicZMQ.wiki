@@ -1,4 +1,6 @@
-# Response
+# Request / Response
+
+## Server
 
 ```purebasic
 IncludeFile "../Core/ZeroMQ.pbi"
@@ -45,7 +47,7 @@ If hLibrary
 EndIf
 ```
 
-# Request
+## Client
 
 ```purebasic
 IncludeFile "../Core/ZeroMQ.pbi"
