@@ -15,7 +15,7 @@ If hLibrary
 
     Debug ZmqCtxGet(hLibrary, Context, #ZMQ_MAX_SOCKETS)
 
-    ZmqCtxShutdown(hLibrary, Socket)
+    ZmqCtxShutdown(hLibrary, Context)
 
     ZmqDllClose(hLibrary)
 EndIf
