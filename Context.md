@@ -20,3 +20,25 @@ If hLibrary
   ZmqDllClose(hLibrary)
 EndIf
 ```
+
+## Get and Set Context (ZMQ Wrapper)
+
+```purebasic
+IncludeFile "../Core/Enums.pbi"
+IncludeFile "../Core/ZeroMQWrapper.pbi"
+
+UseModule ZeroMQWrapper
+
+Global lpszLibZmqDll.s = "libzmq.dll"
+
+If DllOpen(lpszLibZmqDll)
+  Context.i = ZmqContext::New()
+  ZmqContext::Set(Context, #ZMQ_MAX_SOCKETS, 16)
+
+  Debug ZmqContext::Get(Context, #ZMQ_MAX_SOCKETS)
+
+  ZmqContext::Shutdown(Context)
+
+  DllClose()
+EndIf
+```
