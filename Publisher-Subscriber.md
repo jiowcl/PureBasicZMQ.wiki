@@ -21,6 +21,7 @@ If hLibrary
   
   While 1
     *lpszBuffer = AllocateMemory(32)
+    lpszTopic.s = "quotes"
     lpszMessage.s = "Bid:" + Random(9000, 1000) + ",Ask:" + Random(9000, 1000)
     
     ZmqRecv(hLibrary, Socket, *lpszBuffer, MemorySize(*lpszBuffer), 0)
@@ -34,6 +35,7 @@ If hLibrary
       PrintN(lpszReturnMessage)
     EndIf
     
+    ZmqSend(hLibrary, Socket, lpszTopic, Len(lpszTopic), #ZMQ_SNDMORE)
     ZmqSend(hLibrary, Socket, lpszMessage, Len(lpszMessage), 0)
     
     FreeMemory(*lpszBuffer)
@@ -65,17 +67,20 @@ If hLibrary
   Socket.i = ZmqSocket(hLibrary, Context, #ZMQ_SUB)
   Rc.i = ZmqConnect(hLibrary, Socket, lpszServerAddr)
   
-  lpszSubscribe.s = ""
+  lpszSubscribe.s = "quotes"
   
   ZmqSetsockopt(hLibrary, Socket, #ZMQ_SUBSCRIBE, lpszSubscribe, Len(lpszSubscribe))
   
   For i = 0 To 10 
+    *lpszTopicBuffer = AllocateMemory(32)
     *lpszBuffer = AllocateMemory(32)
     
+    ZmqRecv(hLibrary, Socket, *lpszTopicBuffer, MemorySize(*lpszTopicBuffer), 0)
     ZmqRecv(hLibrary, Socket, *lpszBuffer, MemorySize(*lpszBuffer), 0)
     
     PrintN( PeekS(*lpszBuffer, -1, #PB_UTF8) )
     
+    FreeMemory(*lpszTopicBuffer)
     FreeMemory(*lpszBuffer)
   Next
   
