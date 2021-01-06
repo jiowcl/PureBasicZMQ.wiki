@@ -1,6 +1,6 @@
 # Context
 
-## 
+## Get and Set Context
 
 ```purebasic
 IncludeFile "../Core/ZeroMQ.pbi"
