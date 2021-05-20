@@ -3,28 +3,30 @@
 ## Server
 
 ```purebasic
+EnableExplicit
+
 IncludeFile "../Core/ZeroMQ.pbi"
 
 Global lpszLibZmqDll.s = "libzmq.dll"
 Global lpszServerAddr.s = "tcp://*:1700"
 
-Global hLibrary = ZmqDllOpen(lpszLibZmqDll)
+Global hLibrary.i = ZmqDllOpen(lpszLibZmqDll)
 
 If hLibrary
   OpenConsole()
   
-  Context.i = ZmqCtxNew(hLibrary)
-  Socket.i = ZmqSocket(hLibrary, Context, #ZMQ_REP)
-  Rc.i = ZmqBind(hLibrary, Socket, lpszServerAddr)
+  Define Context.i = ZmqCtxNew(hLibrary)
+  Define Socket.i = ZmqSocket(hLibrary, Context, #ZMQ_REP)
+  Define Rc.i = ZmqBind(hLibrary, Socket, lpszServerAddr)
   
   PrintN("Bind an IP address: " + lpszServerAddr)
   
-  lTotal.l = 0
+  Define lTotal.l = 0
   
   While 1
-    *lpszBuffer = AllocateMemory(32)
     lTotal = lTotal + 1
-    lpszMessage.s = "Hi " + lTotal
+    Define *lpszBuffer = AllocateMemory(32)
+    Define lpszMessage.s = "Hi " + lTotal
     
     ZmqRecv(hLibrary, Socket, *lpszBuffer, MemorySize(*lpszBuffer), 0)
     
@@ -50,25 +52,29 @@ EndIf
 ## Client
 
 ```purebasic
+EnableExplicit
+
 IncludeFile "../Core/ZeroMQ.pbi"
 
 Global lpszLibZmqDll.s = "libzmq.dll"
 Global lpszServerAddr.s = "tcp://localhost:1700"
 
-Global hLibrary = ZmqDllOpen(lpszLibZmqDll)
+Global hLibrary.i = ZmqDllOpen(lpszLibZmqDll)
 
 If hLibrary
   OpenConsole()
   
-  Context.i = ZmqCtxNew(hLibrary)
-  Socket.i = ZmqSocket(hLibrary, Context, #ZMQ_REQ)
-  Rc.i = ZmqConnect(hLibrary, Socket, lpszServerAddr)
+  Define Context.i = ZmqCtxNew(hLibrary)
+  Define Socket.i = ZmqSocket(hLibrary, Context, #ZMQ_REQ)
+  Define Rc.i = ZmqConnect(hLibrary, Socket, lpszServerAddr)
   
   PrintN("Connect to Server: " + lpszServerAddr)
   
+  Define i.i
+
   For i = 0 To 10 
-    *lpszBuffer = AllocateMemory(32)
-    lpszMessage.s = "From Client"
+    Define *lpszBuffer = AllocateMemory(32)
+    Define lpszMessage.s = "From Client"
     
     ZmqSend(hLibrary, Socket, lpszMessage, Len(lpszMessage), 0)
     ZmqRecv(hLibrary, Socket, *lpszBuffer, MemorySize(*lpszBuffer), 0)
