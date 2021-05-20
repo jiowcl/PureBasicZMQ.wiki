@@ -18,7 +18,6 @@ If hLibrary
   Debug ZmqCtxGet(hLibrary, Context, #ZMQ_MAX_SOCKETS)
 
   ZmqCtxShutdown(hLibrary, Context)
-
   ZmqDllClose(hLibrary)
 EndIf
 ```
@@ -42,7 +41,6 @@ If DllOpen(lpszLibZmqDll)
   Debug ZmqContext::Get(Context, #ZMQ_MAX_SOCKETS)
 
   ZmqContext::Shutdown(Context)
-
   DllClose()
 EndIf
 ```
