@@ -42,7 +42,7 @@ ProcedureC TestZmqThreadReqProc(vData.i)
 EndProcedure
 
 If hLibrary
-  Define threadRep.i = ZmqHelper::Threadstart(hLibrary, @TestZmqThreadRepProc(), 0)
-  Define threadReq.i = ZmqHelper::Threadstart(hLibrary, @TestZmqThreadReqProc(), 0)
+  Define threadRep.i = ZmqHelper::Threadstart(@TestZmqThreadRepProc(), 0)
+  Define threadReq.i = ZmqHelper::Threadstart(@TestZmqThreadReqProc(), 0)
 EndIf
 ```
