@@ -48,8 +48,8 @@ If DllOpen(lpszLibZmqDll)
 
   PokeS(*vdata, "User-Id", 7, #PB_UTF8)
   
-  ZmqMsg::Init(hLibrary, vMsg)
-  ZmqMsg::InitData(hLibrary, vMsg, *vData, 7, @ZmqFreeFnProc(), 0)
+  ZmqMsg::Init(vMsg)
+  ZmqMsg::InitData(vMsg, *vData, 7, @ZmqFreeFnProc(), 0)
 
   ZmqMsg::Close(vMsg)
 
