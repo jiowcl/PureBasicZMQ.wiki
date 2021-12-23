@@ -20,6 +20,8 @@ EndProcedure
 If hLibrary
   Define threadRep.i = ZmqThreadstart(hLibrary, @TestZmqThreadRepProc(), 0)
   Define threadReq.i = ZmqThreadstart(hLibrary, @TestZmqThreadReqProc(), 0)
+
+  ZmqDllClose(hLibrary)
 EndIf
 ```
 
@@ -31,9 +33,9 @@ EnableExplicit
 IncludeFile "../../Core/Enums.pbi"
 IncludeFile "../../Core/ZeroMQWrapper.pbi"
 
-Global lpszLibZmqDll.s = "libzmq.dll"
+UseModule ZeroMQWrapper
 
-Global hLibrary.i = ZmqDllOpen(lpszLibZmqDll)
+Global lpszLibZmqDll.s = "libzmq.dll"
 
 ProcedureC TestZmqThreadRepProc(vData.i)
 EndProcedure
@@ -41,8 +43,10 @@ EndProcedure
 ProcedureC TestZmqThreadReqProc(vData.i)
 EndProcedure
 
-If hLibrary
+If DllOpen(lpszLibZmqDll)
   Define threadRep.i = ZmqHelper::Threadstart(@TestZmqThreadRepProc(), 0)
   Define threadReq.i = ZmqHelper::Threadstart(@TestZmqThreadReqProc(), 0)
+
+  DllClose()
 EndIf
 ```
