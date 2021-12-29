@@ -1,5 +1,15 @@
 # Msg
 
+## Init Data Callback Function
+
+```purebasic
+; ZmqFreeFnProc
+Procedure ZmqFreeFnProc(vData.i, vHint.i)
+  Debug "vData: " + PeekS(vData, -1, #PB_UTF8)
+  Debug "vHint: " + vHint
+EndProcedure
+```
+
 ## Msg Init
 
 ```purebasic
