@@ -5,50 +5,49 @@
 ```purebasic
 EnableExplicit
 
-IncludeFile "../Core/ZeroMQ.pbi"
+IncludeFile "../../Core/Enums.pbi"
+IncludeFile "../../Core/ZeroMQWrapper.pbi"
+
+UseModule ZeroMQWrapper
 
 Global lpszLibZmqDll.s = "libzmq.dll"
 Global lpszServerAddr.s = "tcp://*:1689"
 
-Global hLibrary.i = ZmqDllOpen(lpszLibZmqDll)
-
-If hLibrary
+If DllOpen(lpszLibZmqDll)
   OpenConsole()
   
-  Define Context.i = ZmqCtxNew(hLibrary)
-  Define Socket.i = ZmqSocket(hLibrary, Context, #ZMQ_PUB)
-  Define Rc.i = ZmqBind(hLibrary, Socket, lpszServerAddr)
+  Define Context.i = ZmqContext::New()
+  Define Socket.i = ZmqSocket::Socket(Context, #ZMQ_PUB)
+  Define Rc.i = ZmqSocket::Bind(Socket, lpszServerAddr)
   
-  PrintN("Bind an IP address: " + lpszServerAddr)
+  If Rc <> 0
+    PrintN("Bind failed: " + ZmqRuntime::Strerror(ZmqRuntime::Errno()))
+  Else
+    PrintN("Bind an IP address: " + lpszServerAddr)
+    Delay(200) ; slow joiner: give subscribers time to connect
+    
+    While 1
+      Define lpszTopic.s = "quotes"
+      Define lpszMessage.s = "Bid:" + Random(9000, 1000) + ",Ask:" + Random(9000, 1000)
+      
+      If ZmqSocket::Send(Socket, lpszTopic, Len(lpszTopic), #ZMQ_SNDMORE) = -1
+        PrintN("Send topic failed: " + ZmqRuntime::Strerror(ZmqRuntime::Errno()))
+      ElseIf ZmqSocket::Send(Socket, lpszMessage, Len(lpszMessage), 0) = -1
+        PrintN("Send message failed: " + ZmqRuntime::Strerror(ZmqRuntime::Errno()))
+      Else
+        PrintN("Published: " + lpszMessage)
+      EndIf
+      
+      Delay(100)
+    Wend
+  EndIf
   
-  While 1
-    Define *lpszBuffer = AllocateMemory(32)
-    Define lpszTopic.s = "quotes"
-    Define lpszMessage.s = "Bid:" + Random(9000, 1000) + ",Ask:" + Random(9000, 1000)
-    
-    ZmqRecv(hLibrary, Socket, *lpszBuffer, MemorySize(*lpszBuffer), 0)
-    
-    Delay(10)
-    
-    Define lpszReturnMessage.s = PeekS(*lpszBuffer, -1, #PB_UTF8)
-    
-    If lpszReturnMessage <> ""
-      PrintN("Received: ")
-      PrintN(lpszReturnMessage)
-    EndIf
-    
-    ZmqSend(hLibrary, Socket, lpszTopic, Len(lpszTopic), #ZMQ_SNDMORE)
-    ZmqSend(hLibrary, Socket, lpszMessage, Len(lpszMessage), 0)
-    
-    FreeMemory(*lpszBuffer)
-  Wend
-  
-  ZmqClose(hLibrary, Socket)
-  ZmqCtxShutdown(hLibrary, Context)
+  ZmqSocket::Close(Socket)
+  ZmqContext::Shutdown(Context)
   
   CloseConsole()
   
-  ZmqDllClose(hLibrary)
+  DllClose()
 EndIf
 ```
 
@@ -57,45 +56,60 @@ EndIf
 ```purebasic
 EnableExplicit
 
-IncludeFile "../Core/ZeroMQ.pbi"
+IncludeFile "../../Core/Enums.pbi"
+IncludeFile "../../Core/ZeroMQWrapper.pbi"
+
+UseModule ZeroMQWrapper
 
 Global lpszLibZmqDll.s = "libzmq.dll"
 Global lpszServerAddr.s = "tcp://localhost:1689"
 
-Global hLibrary.i = ZmqDllOpen(lpszLibZmqDll)
-
-If hLibrary
+If DllOpen(lpszLibZmqDll)
   OpenConsole()
   
-  Define Context.i = ZmqCtxNew(hLibrary)
-  Define Socket.i = ZmqSocket(hLibrary, Context, #ZMQ_SUB)
-  Define Rc.i = ZmqConnect(hLibrary, Socket, lpszServerAddr)
-  
+  Define Context.i = ZmqContext::New()
+  Define Socket.i = ZmqSocket::Socket(Context, #ZMQ_SUB)
   Define lpszSubscribe.s = "quotes"
   
-  ZmqSetsockopt(hLibrary, Socket, #ZMQ_SUBSCRIBE, lpszSubscribe, Len(lpszSubscribe))
+  ; Subscribe before connect to reduce missed early messages.
+  ZmqSocket::Setsockopt(Socket, #ZMQ_SUBSCRIBE, lpszSubscribe, Len(lpszSubscribe))
   
-  Define i.i
-
-  For i = 0 To 10 
-    Define *lpszTopicBuffer = AllocateMemory(32)
-    Define *lpszBuffer = AllocateMemory(32)
-    
-    ZmqRecv(hLibrary, Socket, *lpszTopicBuffer, MemorySize(*lpszTopicBuffer), 0)
-    ZmqRecv(hLibrary, Socket, *lpszBuffer, MemorySize(*lpszBuffer), 0)
-    
-    PrintN( PeekS(*lpszBuffer, -1, #PB_UTF8) )
-    
-    FreeMemory(*lpszTopicBuffer)
-    FreeMemory(*lpszBuffer)
-  Next
+  Define Rc.i = ZmqSocket::Connect(Socket, lpszServerAddr)
   
-  ZmqClose(hLibrary, Socket)
-  ZmqCtxShutdown(hLibrary, Context)
+  If Rc <> 0
+    PrintN("Connect failed: " + ZmqRuntime::Strerror(ZmqRuntime::Errno()))
+  Else
+    While 1
+      Define *lpszTopicBuffer = AllocateMemory(256)
+      Define *lpszBuffer = AllocateMemory(256)
+      Define TopicBytes.i
+      Define MessageBytes.i
+      
+      TopicBytes = ZmqSocket::Recv(Socket, *lpszTopicBuffer, MemorySize(*lpszTopicBuffer), 0)
+      
+      If TopicBytes = -1
+        PrintN("Recv topic failed: " + ZmqRuntime::Strerror(ZmqRuntime::Errno()))
+      Else
+        MessageBytes = ZmqSocket::Recv(Socket, *lpszBuffer, MemorySize(*lpszBuffer), 0)
+        
+        If MessageBytes = -1
+          PrintN("Recv message failed: " + ZmqRuntime::Strerror(ZmqRuntime::Errno()))
+        Else
+          ; Use Recv byte count — ZMQ payloads are not null-terminated.
+          PrintN(PeekS(*lpszBuffer, MessageBytes, #PB_UTF8))
+        EndIf
+      EndIf
+      
+      FreeMemory(*lpszTopicBuffer)
+      FreeMemory(*lpszBuffer)
+    Wend
+  EndIf
   
-  Input()
+  ZmqSocket::Close(Socket)
+  ZmqContext::Shutdown(Context)
+  
   CloseConsole()
   
-  ZmqDllClose(hLibrary)
+  DllClose()
 EndIf
 ```
